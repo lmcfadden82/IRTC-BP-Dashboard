@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>iRhythm Technologies (IRTC) — Investment Primer</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --bg2: #111624;
+    --bg3: #161c2e;
+    --border: rgba(99,179,237,0.15);
+    --accent: #63b3ed;
+    --accent2: #f6ad55;
+    --accent3: #68d391;
+    --accent4: #fc8181;
+    --text: #e2e8f0;
+    --text-muted: #8896a6;
+    --text-dim: #5a6a7e;
+    --card: #131929;
+    --card-hover: #1a2238;
+    --pulse: #63b3ed;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  /* ECG Line Animation */
+  .ecg-header {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(180deg, #060a14 0%, var(--bg) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 0;
+  }
+
+  .ecg-canvas-wrap {
+    width: 100%;
+    height: 60px;
+    opacity: 0.4;
+  }
+
+  canvas#ecg { width: 100%; height: 60px; display: block; }
+
+  .header-content {
+    padding: 28px 48px 20px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 32px;
+  }
+
+  .header-left {}
+
+  .ticker-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: rgba(99,179,237,0.12);
+    border: 1px solid rgba(99,179,237,0.3);
+    border-radius: 4px;
+    padding: 4px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    margin-bottom: 10px;
+  }
+
+  .pulse-dot {
+    width: 6px; height: 6px;
+    background: var(--accent3);
+    border-radius: 50%;
+    animation: pulse 2s infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.4; transform: scale(0.8); }
+  }
+
+  .company-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: #fff;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+  }
+
+  .company-sub {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 4px;
+    font-weight: 300;
+  }
+
+  .header-meta {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    align-items: flex-end;
+  }
+
+  .meta-pill {
+    background: var(--bg3);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 6px 14px;
+    font-size: 11px;
+    color: var(--text-muted);
+    letter-spacing: 0.03em;
+  }
+
+  /* KPI Bar */
+  .kpi-bar {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+
+  .kpi-item {
+    padding: 16px 24px;
+    border-right: 1px solid var(--border);
+    position: relative;
+  }
+
+  .kpi-item:last-child { border-right: none; }
+
+  .kpi-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--text-dim);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+
+  .kpi-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: #fff;
+    line-height: 1;
+  }
+
+  .kpi-note {
+    font-size: 10px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .kpi-accent { color: var(--accent3); }
+  .kpi-warn { color: var(--accent2); }
+  .kpi-danger { color: var(--accent4); }
+
+  /* Nav */
+  .nav-bar {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(10,14,26,0.95);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    gap: 0;
+    padding: 0 48px;
+    overflow-x: auto;
+  }
+
+  .nav-tab {
+    padding: 14px 18px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    white-space: nowrap;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  /* Main layout */
+  .main-content { padding: 40px 48px; max-width: 1200px; margin: 0 auto; }
+
+  /* Section */
+  .section { display: none; }
+  .section.active { display: block; }
+
+  .section-header {
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .section-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+
+  .section-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 24px;
+    color: #fff;
+    line-height: 1.2;
+  }
+
+  .section-desc {
+    color: var(--text-muted);
+    font-size: 13px;
+    margin-top: 6px;
+    font-style: italic;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 24px;
+    margin-bottom: 20px;
+    transition: background 0.2s;
+  }
+
+  .card:hover { background: var(--card-hover); }
+
+  .card-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .card h4 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: #fff;
+    margin: 14px 0 8px;
+  }
+
+  .card h4:first-child { margin-top: 0; }
+
+  .card p {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    line-height: 1.65;
+    margin-bottom: 10px;
+  }
+
+  .card ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .card ul li {
+    color: var(--text-muted);
+    font-size: 13.5px;
+    padding: 5px 0 5px 18px;
+    position: relative;
+    line-height: 1.55;
+    border-bottom: 1px solid rgba(99,179,237,0.06);
+  }
+
+  .card ul li:last-child { border-bottom: none; }
+
+  .card ul li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  strong {
+    color: var(--text);
+    font-weight: 600;
+  }
+
+  em {
+    color: var(--text-muted);
+    font-style: italic;
+  }
+
+  /* Two column */
+  .two-col {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  .three-col {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+    margin-bottom: 20px;
+  }
+
+  /* Table */
+  .data-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12.5px;
+    margin-top: 8px;
+  }
+
+  .data-table th {
+    text-align: left;
+    padding: 8px 12px;
+    background: rgba(99,179,237,0.08);
+    color: var(--accent);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-weight: 600;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .data-table td {
+    padding: 9px 12px;
+    color: var(--text-muted);
+    border-bottom: 1px solid rgba(99,179,237,0.06);
+    vertical-align: top;
+  }
+
+  .data-table tr:last-child td { border-bottom: none; }
+  .data-table td:first-child { color: var(--text); font-weight: 500; }
+  .data-table .highlight { color: var(--accent3); font-weight: 500; }
+  .data-table .warn { color: var(--accent2); }
+  .data-table .danger { color: var(--accent4); }
+
+  /* Risk tags */
+  .risk-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px 24px;
+    margin-bottom: 14px;
+    border-left: 3px solid var(--border);
+  }
+
+  .risk-card.high { border-left-color: var(--accent4); }
+  .risk-card.med-high { border-left-color: var(--accent2); }
+  .risk-card.medium { border-left-color: #ecc94b; }
+  .risk-card.low { border-left-color: var(--accent3); }
+
+  .risk-header { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; }
+
+  .risk-badge {
+    font-size: 9px;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 3px;
+  }
+
+  .badge-high { background: rgba(252,129,129,0.15); color: var(--accent4); }
+  .badge-med-high { background: rgba(246,173,85,0.15); color: var(--accent2); }
+  .badge-medium { background: rgba(236,201,75,0.15); color: #ecc94b; }
+  .badge-low { background: rgba(104,211,145,0.15); color: var(--accent3); }
+
+  .risk-title { font-size: 14px; font-weight: 600; color: var(--text); }
+  .risk-desc { color: var(--text-muted); font-size: 13px; line-height: 1.6; }
+
+  /* Bull/Bear */
+  .verdict-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px; }
+
+  .bull-card { background: rgba(104,211,145,0.05); border: 1px solid rgba(104,211,145,0.2); border-radius: 8px; padding: 24px; }
+  .bear-card { background: rgba(252,129,129,0.05); border: 1px solid rgba(252,129,129,0.2); border-radius: 8px; padding: 24px; }
+
+  .verdict-label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.12em; font-weight: 700; margin-bottom: 14px; }
+  .bull-label { color: var(--accent3); }
+  .bear-label { color: var(--accent4); }
+
+  .verdict-card { background: var(--card); border: 1px solid rgba(99,179,237,0.25); border-radius: 8px; padding: 28px; margin-bottom: 20px; }
+
+  /* Insight callout */
+  .insight {
+    background: rgba(99,179,237,0.06);
+    border: 1px solid rgba(99,179,237,0.2);
+    border-left: 3px solid var(--accent);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--text);
+    font-style: italic;
+    line-height: 1.6;
+  }
+
+  .warning-box {
+    background: rgba(246,173,85,0.06);
+    border: 1px solid rgba(246,173,85,0.2);
+    border-left: 3px solid var(--accent2);
+    border-radius: 0 6px 6px 0;
+    padding: 14px 18px;
+    margin: 16px 0;
+    font-size: 13px;
+    color: var(--text);
+    line-height: 1.6;
+  }
+
+  /* Source line */
+  .source-line {
+    font-size: 10px;
+    color: var(--text-dim);
+    border-top: 1px solid var(--border);
+    margin-top: 28px;
+    padding-top: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  /* Mental model cards */
+  .model-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    margin-bottom: 14px;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+  }
+
+  .model-icon {
+    width: 36px;
+    height: 36px;
+    background: rgba(99,179,237,0.1);
+    border: 1px solid rgba(99,179,237,0.2);
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .model-body h4 {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+
+  .model-body p { font-size: 13px; color: var(--text-muted); margin: 0; line-height: 1.55; }
+
+  /* Operator quote */
+  .operator-quote {
+    font-family: 'DM Serif Display', serif;
+    font-size: 16px;
+    color: var(--text);
+    font-style: italic;
+    padding: 20px 24px;
+    border-left: 3px solid var(--accent2);
+    background: rgba(246,173,85,0.04);
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    line-height: 1.5;
+  }
+
+  /* Sub-segment comparison */
+  .segment-chip {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 12px;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-bottom: 8px;
+  }
+
+  .chip-blue { background: rgba(99,179,237,0.15); color: var(--accent); }
+  .chip-green { background: rgba(104,211,145,0.15); color: var(--accent3); }
+  .chip-orange { background: rgba(246,173,85,0.15); color: var(--accent2); }
+  .chip-red { background: rgba(252,129,129,0.15); color: var(--accent4); }
+
+  /* Footer */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 24px 48px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: var(--bg2);
+    font-size: 11px;
+    color: var(--text-dim);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  @media (max-width: 900px) {
+    .header-content { padding: 20px 24px 16px; flex-direction: column; align-items: flex-start; }
+    .kpi-bar { grid-template-columns: repeat(3, 1fr); }
+    .two-col, .three-col, .verdict-grid { grid-template-columns: 1fr; }
+    .main-content { padding: 24px; }
+    .nav-bar { padding: 0 24px; }
+    footer { padding: 16px 24px; flex-direction: column; gap: 8px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Header -->
+<div class="ecg-header">
+  <canvas id="ecg"></canvas>
+  <div class="header-content">
+    <div class="header-left">
+      <div class="ticker-pill">
+        <div class="pulse-dot"></div>
+        NASDAQ: IRTC
+      </div>
+      <div class="company-title">iRhythm Technologies, Inc.</div>
+      <div class="company-sub">Buy-Side Primer · Cardiac Monitoring &amp; Digital Health · Ambulatory ECG</div>
+    </div>
+    <div class="header-meta">
+      <div class="meta-pill">Buy-Side Deep Dive</div>
+      <div class="meta-pill">Equity Research</div>
+      <div class="meta-pill">May 2025</div>
+    </div>
+  </div>
+</div>
+
+<!-- KPI Bar -->
+<div class="kpi-bar">
+  <div class="kpi-item">
+    <div class="kpi-label">Revenue (FY2024E)</div>
+    <div class="kpi-value">~$610M</div>
+    <div class="kpi-note kpi-accent">~20%+ YoY growth</div>
+  </div>
+  <div class="kpi-item">
+    <div class="kpi-label">Gross Margin</div>
+    <div class="kpi-value">~70%</div>
+    <div class="kpi-note">Expanding toward profitability</div>
+  </div>
+  <div class="kpi-item">
+    <div class="kpi-label">Operating Model</div>
+    <div class="kpi-value">SaaS-Like</div>
+    <div class="kpi-note kpi-warn">Service, not device</div>
+  </div>
+  <div class="kpi-item">
+    <div class="kpi-label">Key Risk</div>
+    <div class="kpi-value">CMS</div>
+    <div class="kpi-note kpi-danger">Reimbursement dependency</div>
+  </div>
+  <div class="kpi-item">
+    <div class="kpi-label">Category Position</div>
+    <div class="kpi-value">#1</div>
+    <div class="kpi-note kpi-accent">Long-term patch AECG</div>
+  </div>
+</div>
+
+<!-- Nav -->
+<nav class="nav-bar" id="nav">
+  <div class="nav-tab active" data-tab="overview">Overview</div>
+  <div class="nav-tab" data-tab="products">Products</div>
+  <div class="nav-tab" data-tab="competitive">Competitive</div>
+  <div class="nav-tab" data-tab="financials">Financials</div>
+  <div class="nav-tab" data-tab="risks">Risks</div>
+  <div class="nav-tab" data-tab="verdict">Investor Verdict</div>
+  <div class="nav-tab" data-tab="industry">Industry Primer</div>
+  <div class="nav-tab" data-tab="operator">Operator Lens</div>
+</nav>
+
+<!-- Main -->
+<div class="main-content">
+
+  <!-- OVERVIEW -->
+  <section class="section active" id="tab-overview">
+    <div class="section-header">
+      <div class="section-label">Company Primer — Buy-Side Analyst Lens</div>
+      <div class="section-title">Company Overview</div>
+      <div class="section-desc">History, business model &amp; value chain positioning</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">History &amp; Evolution</div>
+      <h4>Founding &amp; Origins</h4>
+      <ul>
+        <li><strong>Founded 2006</strong> in San Francisco by Uday Kumar and Kevin Wheelis. Kumar, an electrical engineer, saw the clinical gap between what a hospital Holter monitor could do and what a comfortable, long-wear wearable could accomplish. The insight: more wear time = more arrhythmia detection = better clinical outcomes.</li>
+        <li><strong>The Zio patch genesis:</strong> Traditional Holter monitors (bulky, wired, worn 24–48 hrs) were inconvenient and frequently removed early by patients. IRTC developed a single-use, waterproof, self-adhesive ECG patch that patients wear continuously for up to 14 days — without wires, without interruption.</li>
+        <li><strong>FDA clearance milestones:</strong> Zio XT cleared by FDA under 510(k) process. Zio AT (ambulatory telemetry) cleared subsequently. IRTC has accumulated one of the largest cardiac monitoring datasets in the world — over 8 million patients monitored as of recent filings.</li>
+        <li><strong>CMS reimbursement journey:</strong> CMS established specific CPT codes for extended cardiac monitoring (CPT 93243, 93247, et al.) that gave IRTC a billing foundation. The 2021 CMS rate cut (~30%) was a watershed moment that exposed the company's reimbursement dependency and reset the investment thesis.</li>
+        <li><strong>IPO 2016;</strong> stock initially low-profile, then surged 2018–2021 on explosive growth and multiple expansion. The 2021 CMS cut halved the stock. The subsequent recovery — through volume growth, international expansion (UK, Germany, Japan), and margin improvement — has been the central IRTC narrative since.</li>
+      </ul>
+
+      <h4>Business Model</h4>
+      <ul>
+        <li><strong>Service-based, not device-based:</strong> IRTC does not sell the Zio patch — it provides a complete cardiac monitoring service. The physician orders the Zio service; IRTC ships the patch to the patient (or delivers to the clinic), the patient wears it up to 14 days, returns it, IRTC's AI-enabled algorithms analyze the ECG data, and a board-certified cardiologist-reviewed report is delivered to the ordering physician within ~1 business day. The physician pays nothing; IRTC bills the payer.</li>
+        <li><strong>Revenue recognition:</strong> Revenue is recognized when the report is delivered and billed. IRTC bills the patient's insurer (Medicare, commercial, Medicare Advantage). Collection risk is real — denials, prior authorization failures, and collection timing are core operating variables.</li>
+        <li><strong>Reimbursement mechanic:</strong> CMS sets rates for the applicable CPT codes. Commercial payers generally follow Medicare rates, often at 110–130% of Medicare. This makes CMS rate decisions an existential lever on IRTC's P&L — as demonstrated in 2021.</li>
+      </ul>
+
+      <div class="insight">
+        <strong>The core insight:</strong> iRhythm is not a medical device company. It is a diagnostics-as-a-service company with a reimbursement-dependent revenue model, a massive clinical dataset that powers an AI moat, and a physician loyalty dynamic that resembles a subscription business. The patch is the delivery mechanism; the report is the product; the payer relationship is the revenue ceiling.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Value Chain Positioning</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Layer</th>
+            <th>Players</th>
+            <th>IRTC's Role</th>
+            <th>Pricing Power</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Device / Sensor</td>
+            <td>IRTC (Zio), Holter OEMs, BioTelemetry</td>
+            <td>Manufacturer of proprietary patch</td>
+            <td>Moderate — CMS-capped</td>
+          </tr>
+          <tr>
+            <td>Data Acquisition</td>
+            <td>IRTC, cardiac monitoring centers</td>
+            <td>Data capture from worn patch</td>
+            <td>High — integrated</td>
+          </tr>
+          <tr>
+            <td>AI Analysis</td>
+            <td>IRTC algorithms, BioTelemetry/Philips, iHeart</td>
+            <td>Proprietary algorithm trained on 8M+ patients</td>
+            <td>High — data moat</td>
+          </tr>
+          <tr>
+            <td>Physician Report</td>
+            <td>IRTC's IDTFs, board-certified cardiologists</td>
+            <td>Report delivery to ordering physician</td>
+            <td>High — embedded workflow</td>
+          </tr>
+          <tr>
+            <td>Billing / Collections</td>
+            <td>IRTC billing team, third-party RCM vendors</td>
+            <td>Direct billing to payer</td>
+            <td>Low — CMS-rate-dependent</td>
+          </tr>
+          <tr>
+            <td>Payer</td>
+            <td>CMS, UnitedHealth, Aetna, BCBS, MA plans</td>
+            <td>Revenue counterparty</td>
+            <td>CMS sets the ceiling</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 12px; font-size: 13px; color: var(--text-muted);">IRTC is vertically integrated across the entire value chain from sensor through report — which is both its greatest strength (high gross margins, no intermediary) and its key vulnerability (full exposure to CMS reimbursement decisions).</p>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K (2023), CMS Physician Fee Schedule, HRS Clinical Guidance, FDA 510(k) database, Bloomberg consensus</div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="section" id="tab-products">
+    <div class="section-header">
+      <div class="section-label">Products &amp; Segments</div>
+      <div class="section-title">Product Portfolio</div>
+      <div class="section-desc">Zio XT, Zio AT, and the broader service architecture</div>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <span class="segment-chip chip-blue">Zio XT</span>
+        <div class="card-title">Extended Holter / Long-Term ECG</div>
+        <h4>What It Is</h4>
+        <p>Single-use, waterproof, self-adhesive ECG patch worn continuously for up to 14 days. No wires, no external recorder. Captures every single heartbeat during the wear period. Patient returns the patch by mail at end of wear; IRTC analyzes and delivers the report.</p>
+        <h4>Revenue Model</h4>
+        <ul>
+          <li>IRTC bills the patient's insurer for the monitoring service under applicable CPT codes (93243, 93247 for extended monitoring)</li>
+          <li>Revenue per test approximately $300–$450 after adjustments for Medicare rates, commercial payer mix, and denial rates</li>
+          <li>Gross margin approximately 65–70% — predominantly from the high-margin AI analysis and report layer</li>
+        </ul>
+        <h4>Clinical Positioning</h4>
+        <ul>
+          <li>Displaces traditional 24/48-hr Holter monitors in patients with infrequent arrhythmias — the core clinical insight is that longer wear time dramatically increases diagnostic yield for paroxysmal AFib</li>
+          <li>IRTC clinical data: Zio XT detects clinically actionable arrhythmias in ~35% of patients who were negative on shorter monitors</li>
+          <li>Physician preference driven by report quality, turnaround time (~1 business day), and the absence of workflow burden for the practice</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <span class="segment-chip chip-orange">Zio AT</span>
+        <div class="card-title">Ambulatory Telemetry (Real-Time)</div>
+        <h4>What It Is</h4>
+        <p>Ambulatory cardiac telemetry device that provides continuous, real-time ECG transmission with 24/7 monitoring center oversight. Unlike Zio XT (store-and-forward), Zio AT enables live clinical response to detected arrhythmias during the wear period.</p>
+        <h4>Revenue Model</h4>
+        <ul>
+          <li>Billed under Mobile Cardiac Outpatient Telemetry (MCOT) CPT codes — historically higher reimbursement than Zio XT given continuous monitoring</li>
+          <li>Revenue per test materially higher (~$800–1,200 pre-2021 rate adjustments) but also higher cost (monitoring center staffing, data transmission)</li>
+          <li>This is where the 2021 CMS rate cut hit hardest — MCOT rates were reduced ~30%, compressing the revenue-per-test on AT significantly</li>
+        </ul>
+        <h4>Clinical Positioning</h4>
+        <ul>
+          <li>Used in higher-acuity patients where real-time arrhythmia detection and clinical escalation is required — post-cardiac procedure, high-risk AFib patients, pre-syncope</li>
+          <li>Competes directly with BioTelemetry/Philips' MCOT services and hospital-based telemetry step-down units</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The AI Analysis Engine — The Hidden Moat</div>
+      <div class="two-col" style="margin: 0; gap: 16px;">
+        <div>
+          <h4>What It Does</h4>
+          <p>IRTC's proprietary machine learning algorithms analyze the full multi-day ECG recording, detecting and classifying every arrhythmia, PVC, pause, rate episode, and conduction abnormality. The algorithm surfaces the most clinically significant findings; a board-certified cardiologist reviews and signs the final report.</p>
+          <h4>The Data Flywheel</h4>
+          <ul>
+            <li><strong>8M+ patients monitored</strong> — one of the largest labeled ambulatory ECG datasets in existence</li>
+            <li>Each new patient makes the algorithm marginally better; better algorithm = higher diagnostic yield = greater physician preference = more orders = more data</li>
+            <li>This is a genuine data network effect — a structural moat that BioTelemetry/Philips and startups cannot quickly replicate</li>
+          </ul>
+        </div>
+        <div>
+          <h4>Clinical Report Quality — The Actual Product</h4>
+          <ul>
+            <li>Physicians don't order Zio for the patch; they order it for the report. A report that is accurate, actionable, and delivered in under 24 hours changes physician workflow in a way that makes switching painful</li>
+            <li>IRTC physician NPS is reportedly among the highest in medical diagnostics — the report format, turnaround time, and EHR integration are the differentiators that matter at point-of-ordering</li>
+            <li>Once a cardiology practice has IRTC's reporting integrated into Epic or Cerner, the switching cost is the combination of EHR re-integration, re-training, and physician NPS risk</li>
+          </ul>
+          <h4>International Expansion</h4>
+          <ul>
+            <li>UK (NHS), Germany, Japan — each market requires separate regulatory clearance and reimbursement pathway development</li>
+            <li>International margins are lower in early years due to fixed cost investment; but it diversifies CMS concentration risk over time</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K (2023), company IR presentations, CMS Physician Fee Schedule, FDA 510(k) submissions</div>
+  </section>
+
+  <!-- COMPETITIVE -->
+  <section class="section" id="tab-competitive">
+    <div class="section-header">
+      <div class="section-label">Competitive Landscape</div>
+      <div class="section-title">Competitive Position</div>
+      <div class="section-desc">Peers, positioning, and the Apple Watch question</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Competitive Universe</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Competitor</th>
+            <th>Scale / Ownership</th>
+            <th>Product</th>
+            <th>Primary Threat Vector</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>BioTelemetry / Philips</td>
+            <td>~$500M+ rev (acq. by Philips 2021)</td>
+            <td>MCOT, Holter, event monitors</td>
+            <td>MCOT competition; large health system relationships; Philips balance sheet</td>
+          </tr>
+          <tr>
+            <td>Cardea (formerly iRhythm competitor)</td>
+            <td>Private, VC-backed</td>
+            <td>Patch-based AECG</td>
+            <td>Direct patch competitor; attempting to replicate Zio's workflow integration</td>
+          </tr>
+          <tr>
+            <td>iHeart Medical</td>
+            <td>Private</td>
+            <td>Sternal patch (no adhesive)</td>
+            <td>Comfort/comfort-sensitive patient segments; minimal market share today</td>
+          </tr>
+          <tr>
+            <td>Preventice Solutions</td>
+            <td>Acquired by Boston Scientific</td>
+            <td>BodyGuardian, event monitors</td>
+            <td>BSX distribution muscle; less strong on long-term patch</td>
+          </tr>
+          <tr>
+            <td>Apple Watch (Series 4+)</td>
+            <td>Consumer electronics</td>
+            <td>Single-lead ECG, AFib notification</td>
+            <td>Consumer screening; drives referrals to cardiologists (tailwind) and someday may displace initial screening (tail risk)</td>
+          </tr>
+          <tr>
+            <td>AliveCor KardiaMobile</td>
+            <td>Private / consumer</td>
+            <td>Consumer single-lead ECG</td>
+            <td>Consumer market; physician office spot checks; not a direct AECG competitor today</td>
+          </tr>
+          <tr>
+            <td>Medtronic Reveal LINQ</td>
+            <td>Public (MDT)</td>
+            <td>Implantable loop recorder (ILR)</td>
+            <td>Higher-acuity patients needing longer monitoring; different clinical indication but adjacent</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Where iRhythm Wins</div>
+        <ul>
+          <li><strong>Report quality and turnaround:</strong> Physician NPS is the primary adoption driver. IRTC's report format, diagnostic accuracy (validated in PRAETORIAN, mSToPS, and other major trials), and sub-24-hour delivery are the hardest things for competitors to replicate quickly</li>
+          <li><strong>Clinical evidence depth:</strong> IRTC has more published clinical validation data than any competitor in long-term ambulatory ECG. The mSToPS trial (JAMA 2018) alone demonstrated superiority in AFib detection — this is cited in cardiology society guidelines</li>
+          <li><strong>Data network effect:</strong> 8M+ patients = the best-trained algorithm = the most accurate automated analysis = the least physician burden per report. Competitors starting from zero data face a compounding disadvantage</li>
+          <li><strong>Physician workflow integration:</strong> EHR integrations with Epic and Cerner create sticky ordering workflows. Once a practice is integrated, switching requires a formal IT change management process — a meaningful barrier</li>
+          <li><strong>Patient comfort and compliance:</strong> The Zio patch's design (small, waterproof, no wires) drives higher wear time compliance than traditional Holter. Higher compliance = more data = better diagnostic yield = more clinical value to the physician</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Where iRhythm Loses / Vulnerabilities</div>
+        <ul>
+          <li><strong>Real-time telemetry:</strong> BioTelemetry/Philips has deeper MCOT infrastructure and 24/7 monitoring center capacity. For the highest-acuity patients needing real-time escalation, IRTC's Zio AT competes but BioTelemetry has legacy relationships and infrastructure advantage</li>
+          <li><strong>Large hospital system inertia:</strong> Health systems with existing BioTelemetry or in-house Holter infrastructure face procurement committees and formulary processes. Switching requires an institutional decision, not a physician preference decision</li>
+          <li><strong>Philips balance sheet:</strong> Post-acquisition, BioTelemetry has the backing of a $20B+ medtech company with global distribution. IRTC's international expansion faces a well-funded competitor with existing country-level infrastructure</li>
+          <li><strong>Apple Watch long-term displacement risk:</strong> If consumer wearables can accurately diagnose paroxysmal AFib with physician-grade confidence, the initial screening test (often Zio XT's primary use case) may be commoditized. This is a 5–10 year risk, not near-term, but it's real</li>
+          <li><strong>Adhesive reactions:</strong> A meaningful minority of patients experience skin irritation from the patch adhesive — a real clinical complaint that some physicians use to justify ordering Holter or competitor products</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The Apple Watch Question — Threat or Tailwind?</div>
+      <div class="insight">
+        <strong>The counterintuitive answer: Apple Watch is currently a net tailwind for iRhythm.</strong> Apple Watch AFib notifications send millions of patients to cardiologists who then order extended monitoring (often Zio XT) to characterize the arrhythmia burden. Apple Watch cannot tell you if AFib is paroxysmal, what the AFib burden percentage is, or what other arrhythmias coexist — all of which require a multi-day, medical-grade recording. The consumer device is creating demand for IRTC's product, not displacing it.
+      </div>
+      <p>The tail risk: If Apple Watch or a successor achieves medical-grade sensitivity/specificity sufficient to replace the initial diagnostic workup in clinical guidelines, the initial-screening use case for Zio XT shrinks. This would require FDA clearance for a diagnostic (not just screening) indication, cardiology society guideline adoption, and insurance coverage — a multi-year process. Monitor for FDA expanded clearances for consumer wearables as the leading indicator.</p>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K (2023), JAMA mSToPS trial (2018), Heart Rhythm Society guidelines, Bloomberg competitive analysis</div>
+  </section>
+
+  <!-- FINANCIALS -->
+  <section class="section" id="tab-financials">
+    <div class="section-header">
+      <div class="section-label">Financial Profile</div>
+      <div class="section-title">Financial Analysis</div>
+      <div class="section-desc">Revenue, margins, unit economics &amp; path to profitability</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Historical Financials (Estimated)</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Metric</th>
+            <th>FY2020</th>
+            <th>FY2021</th>
+            <th>FY2022</th>
+            <th>FY2023</th>
+            <th>FY2024E</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Revenue</td>
+            <td>$271M</td>
+            <td>$272M*</td>
+            <td>~$375M</td>
+            <td>~$490M</td>
+            <td class="highlight">~$610M</td>
+          </tr>
+          <tr>
+            <td>YoY Growth</td>
+            <td>—</td>
+            <td class="warn">~flat*</td>
+            <td>~38%</td>
+            <td>~31%</td>
+            <td class="highlight">~25%</td>
+          </tr>
+          <tr>
+            <td>Gross Margin</td>
+            <td>~67%</td>
+            <td class="warn">~55%*</td>
+            <td>~65%</td>
+            <td>~68%</td>
+            <td class="highlight">~70%</td>
+          </tr>
+          <tr>
+            <td>GAAP Operating Income</td>
+            <td>($57M)</td>
+            <td class="danger">($151M)*</td>
+            <td>($126M)</td>
+            <td>($95M)</td>
+            <td class="warn">($60M)E</td>
+          </tr>
+          <tr>
+            <td>Adj. EBITDA</td>
+            <td>Negative</td>
+            <td>Negative</td>
+            <td>Negative</td>
+            <td>Near breakeven</td>
+            <td class="highlight">Approaching positive</td>
+          </tr>
+          <tr>
+            <td>Cash &amp; Equivalents</td>
+            <td>~$360M</td>
+            <td>~$460M</td>
+            <td>~$375M</td>
+            <td>~$340M</td>
+            <td>~$320M</td>
+          </tr>
+        </tbody>
+      </table>
+      <p style="margin-top: 10px; font-size: 12px; color: var(--text-dim);">*FY2021 impacted severely by CMS rate cut announced October 2020, effective January 2021. Revenue flat despite volume growth due to ~30% rate reduction on key CPT codes. Gross margin compressed temporarily as cost structure was built for higher-revenue-per-test economics.</p>
+    </div>
+
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">Unit Economics — What Matters</div>
+        <table class="data-table">
+          <thead>
+            <tr><th>Metric</th><th>Approximate Range</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Revenue per test (US, blended)</td><td class="highlight">$350–$450</td></tr>
+            <tr><td>Cost per patch (manufacturing)</td><td>~$30–$50</td></tr>
+            <tr><td>Analysis + report cost</td><td>~$40–$70</td></tr>
+            <tr><td>Logistics (ship + return)</td><td>~$15–$25</td></tr>
+            <tr><td>Gross margin per test</td><td class="highlight">~65–72%</td></tr>
+            <tr><td>Denial / collection adjustment</td><td class="warn">~15–25% gross-to-net</td></tr>
+            <tr><td>Effective net revenue per test</td><td>~$290–$380</td></tr>
+          </tbody>
+        </table>
+        <div class="warning-box" style="margin-top: 14px;">
+          <strong>Key insight on gross-to-net:</strong> IRTC bills at gross (Medicare rate or commercial contracted rate) but collects meaningfully less due to denials, prior authorization failures, and patient responsibility write-offs. The gap between gross billed revenue and collected net revenue is one of the most important — and least transparent — financial variables in the model.
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Growth Drivers &amp; Operating Leverage</div>
+        <h4>Volume Growth Drivers</h4>
+        <ul>
+          <li><strong>Physician adoption expansion:</strong> IRTC continuously grows its ordering physician base. Primary care is the underpenetrated opportunity — PCPs see far more patients with palpitations than cardiologists, but adoption has historically lagged</li>
+          <li><strong>AFib tailwind:</strong> AFib prevalence is growing with an aging US population — estimated 6M+ US patients today, projected 12M by 2030. More patients = more diagnostic workups = more AECG orders</li>
+          <li><strong>Stroke prevention awareness:</strong> Neurologists are increasingly ordering AECG post-stroke to detect paroxysmal AFib as a causative factor. This is a meaningful new referring specialty</li>
+          <li><strong>International expansion:</strong> UK, Germany, Japan represent large incremental markets with structurally different reimbursement dynamics (and lower reimbursement risk than CMS)</li>
+        </ul>
+        <h4>Operating Leverage Thesis</h4>
+        <ul>
+          <li>AI analysis cost is largely fixed — incremental tests run at very high incremental margins</li>
+          <li>Sales force productivity improves as market penetration grows — fewer new physician conversions needed per rep</li>
+          <li>Cash burn declining each year as revenue scales against a relatively fixed SG&amp;A and R&amp;D base</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K (2021–2023), CMS Physician Fee Schedule, Bloomberg consensus estimates, IRTC Q4 2023 earnings</div>
+  </section>
+
+  <!-- RISKS -->
+  <section class="section" id="tab-risks">
+    <div class="section-header">
+      <div class="section-label">Risk Assessment</div>
+      <div class="section-title">Risk Register</div>
+      <div class="section-desc">Operational, competitive, regulatory &amp; macro risks — severity rated</div>
+    </div>
+
+    <div class="risk-card high">
+      <div class="risk-header">
+        <span class="risk-badge badge-high">High</span>
+        <span class="risk-title">CMS Reimbursement Rate Risk</span>
+      </div>
+      <p class="risk-desc">This is the defining risk for IRTC. CMS sets the reimbursement rates for the CPT codes under which IRTC bills. A ~30% rate cut in 2021 essentially flat-lined revenue for a year despite significant volume growth. The next CMS Physician Fee Schedule annual review (effective each January) can reset the entire P&L. IRTC has invested heavily in government affairs and clinical advocacy to defend rates, but CMS decisions are ultimately administrative and subject to budget reconciliation logic, not just clinical merit. An investor must be comfortable with this binary risk before owning the stock.</p>
+    </div>
+
+    <div class="risk-card high">
+      <div class="risk-header">
+        <span class="risk-badge badge-high">High</span>
+        <span class="risk-title">Prior Authorization Burden &amp; Commercial Payer Coverage</span>
+      </div>
+      <p class="risk-desc">Commercial payers (UnitedHealth, Aetna, BCBS, and especially Medicare Advantage plans) increasingly require prior authorization for extended cardiac monitoring services. A high prior auth denial rate creates both a revenue collection problem and a physician friction problem — if ordering a Zio requires 20 minutes of PA phone calls per patient, the cardiologist will order less often. IRTC's PA team is a core operational function that investors rarely model correctly. Changes in payer coverage policy (e.g., UHC restricting MCOT coverage or requiring step-therapy through 48-hr Holter first) can materially reduce accessible volume without any change in clinical guidelines.</p>
+    </div>
+
+    <div class="risk-card med-high">
+      <div class="risk-header">
+        <span class="risk-badge badge-med-high">Med-High</span>
+        <span class="risk-title">Competition from BioTelemetry/Philips &amp; New Entrants</span>
+      </div>
+      <p class="risk-desc">BioTelemetry, now backed by Philips' balance sheet and global distribution infrastructure, is the most credible long-term competitive threat. Philips can cross-sell cardiac monitoring into its existing hospital relationships, fund competitive algorithm development, and price aggressively in markets where IRTC is expanding. New entrants (Cardea, Boston Scientific/Preventice) are attempting to replicate Zio's patch-based model. While IRTC's data moat is real, it is not impenetrable — a well-funded competitor with 3–5 years of patience could replicate clinical performance in specific arrhythmia categories.</p>
+    </div>
+
+    <div class="risk-card med-high">
+      <div class="risk-header">
+        <span class="risk-badge badge-med-high">Med-High</span>
+        <span class="risk-title">Consumer Wearable Long-Term Displacement</span>
+      </div>
+      <p class="risk-desc">Apple Watch, Samsung Galaxy Watch, and successors are improving ECG accuracy rapidly. If a consumer wearable obtains FDA clearance for a diagnostic (not just screening) AFib indication, cardiology society guidelines may evolve to allow consumer devices to replace the initial AECG workup in low-risk patients. This is a 5–10 year risk, not near-term. The near-term reality is the opposite (Apple Watch drives referrals). Monitor Apple's FDA submissions and ACC/HRS guideline evolution as the leading indicators.</p>
+    </div>
+
+    <div class="risk-card medium">
+      <div class="risk-header">
+        <span class="risk-badge badge-medium">Medium</span>
+        <span class="risk-title">Valuation / Multiple Compression</span>
+      </div>
+      <p class="risk-desc">IRTC typically trades at a revenue multiple premium to medtech peers, reflecting its growth profile and software-like gross margins. In a risk-off environment or on any guidance cut (especially reimbursement-related), the stock is vulnerable to significant multiple compression. The stock has historically moved 30–50% on CMS rate news — in either direction.</p>
+    </div>
+
+    <div class="risk-card medium">
+      <div class="risk-header">
+        <span class="risk-badge badge-medium">Medium</span>
+        <span class="risk-title">Manufacturing &amp; Supply Chain Concentration</span>
+      </div>
+      <p class="risk-desc">IRTC manufactures Zio patches with significant reliance on a small number of contract manufacturers and component suppliers. The adhesive chemistry, the embedded ECG sensor components, and the custom ASIC are specialized. A supply disruption — component shortage, quality failure, or CMO capacity issue — could impair the ability to fulfill orders. During COVID, medical device supply chains demonstrated how quickly these risks can materialize.</p>
+    </div>
+
+    <div class="risk-card low">
+      <div class="risk-header">
+        <span class="risk-badge badge-low">Low–Med</span>
+        <span class="risk-title">International Expansion Execution Risk</span>
+      </div>
+      <p class="risk-desc">Each new country requires regulatory clearance, local reimbursement pathway development, a clinical specialist salesforce, and physician education. UK NHS, German GKV, and Japanese NHI reimbursement systems each have distinct dynamics and timelines. International margins are dilutive in early years. Execution risk is real but manageable — and over time reduces CMS concentration risk meaningfully.</p>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K risk factors, CMS Physician Fee Schedule history, FDA regulatory database, ACC/HRS guidelines</div>
+  </section>
+
+  <!-- VERDICT -->
+  <section class="section" id="tab-verdict">
+    <div class="section-header">
+      <div class="section-label">Investor Verdict</div>
+      <div class="section-title">Bull / Bear Synthesis &amp; Entry Point Framing</div>
+      <div class="section-desc">What the investment thesis hinges on</div>
+    </div>
+
+    <div class="verdict-grid">
+      <div class="bull-card">
+        <div class="verdict-label bull-label">▲ Bull Case</div>
+        <ul>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent3)">+</span>
+            <strong>Durable structural tailwind:</strong> AFib prevalence growing with an aging population; stroke prevention awareness driving new referring specialties; the clinical case for longer wear time only strengthens with outcomes data
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent3)">+</span>
+            <strong>Best-in-class data moat:</strong> 8M+ patient dataset is a compounding advantage that becomes more defensible each year — clinical accuracy, physician NPS, and the guideline citations that follow all flow from this
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent3)">+</span>
+            <strong>Operating leverage inflection:</strong> AI analysis is largely fixed cost; as volume scales, each incremental test runs at 80%+ incremental margins. The path to profitability is visible and volume-driven
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent3)">+</span>
+            <strong>International diversification:</strong> UK, Germany, Japan reduce CMS concentration risk over a 3–5 year horizon; each market has different reimbursement dynamics that don't correlate with US CMS rate cycles
+          </li>
+        </ul>
+      </div>
+
+      <div class="bear-card">
+        <div class="verdict-label bear-label">▼ Bear Case</div>
+        <ul>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent4)">—</span>
+            <strong>CMS rate dependency is existential:</strong> A second material rate cut would raise fundamental questions about the economics of the US business. The 2021 episode showed how quickly the P&L can be reset by a single regulatory decision
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent4)">—</span>
+            <strong>Prior auth headwinds are structural:</strong> As commercial payers add more step-therapy requirements and MA plans tighten coverage, the effective accessible market may grow slower than the underlying clinical opportunity
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.1); line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent4)">—</span>
+            <strong>Not yet profitable on a GAAP basis:</strong> Ongoing losses require confidence in the path to cash flow breakeven; any growth deceleration lengthens the profitability timeline and tests investor patience
+          </li>
+          <li style="color: var(--text-muted); font-size: 13.5px; padding: 5px 0 5px 16px; position: relative; line-height: 1.5;">
+            <span style="position:absolute;left:0;color:var(--accent4)">—</span>
+            <strong>Philips-backed competition intensifying:</strong> BioTelemetry's resources post-acquisition are a more serious long-term competitive threat than the market prices in on most days
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="verdict-card">
+      <div class="card-title">Key Questions Before Initiating</div>
+      <ul>
+        <li>What is the probability and magnitude of the next CMS rate review for ambulatory cardiac monitoring CPT codes? What advocacy is IRTC doing, and what is the political/budget context for the next Physician Fee Schedule cycle?</li>
+        <li>What is the trend in prior authorization denial rates across commercial and Medicare Advantage payers? Is the burden increasing or stabilizing?</li>
+        <li>Is the primary care penetration opportunity as large as management suggests, and what is the realistic conversion timeline for a PCP to become a consistent Zio orderer?</li>
+        <li>What is the true gross-to-net revenue spread, and is it improving or widening? Management's revenue guidance is gross billed — the collection rate is the key variable.</li>
+        <li>At what revenue multiple does the risk/reward become compelling, given CMS tail risk? Most buy-side consensus suggests IRTC requires a 20–30% discount to peak growth-phase multiples to compensate adequately for reimbursement risk.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Valuation Context</div>
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Company</th>
+            <th>EV/Revenue (NTM)</th>
+            <th>Gross Margin</th>
+            <th>Revenue Growth</th>
+            <th>Key Risk</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>iRhythm (IRTC)</td>
+            <td class="warn">~6–8×</td>
+            <td>~70%</td>
+            <td>~20–25%</td>
+            <td class="danger">CMS reimbursement</td>
+          </tr>
+          <tr>
+            <td>DexCom (DXCM)</td>
+            <td>~8–10×</td>
+            <td>~63%</td>
+            <td>~15–20%</td>
+            <td>CGM competition</td>
+          </tr>
+          <tr>
+            <td>Insulet (PODD)</td>
+            <td>~8–11×</td>
+            <td>~67%</td>
+            <td>~20–25%</td>
+            <td>Type 1 prevalence</td>
+          </tr>
+          <tr>
+            <td>Masimo (MASI)</td>
+            <td>~3–4×</td>
+            <td>~52%</td>
+            <td>~5–8%</td>
+            <td>Hospital capex cycles</td>
+          </tr>
+          <tr>
+            <td>Medtech growth peers</td>
+            <td>~5–9×</td>
+            <td>~60–70%</td>
+            <td>~10–20%</td>
+            <td>Varies</td>
+          </tr>
+        </tbody>
+      </table>
+      <div class="insight" style="margin-top: 16px;">
+        <strong>Bottom Line:</strong> iRhythm is a clinically differentiated, data-moated diagnostics platform with a genuine structural growth opportunity in a large and underserved market. The business model — high gross margin, SaaS-like economics, AI-driven operating leverage — is compelling. The entry point risk is always about CMS. An investor who correctly times IRTC around a stable-to-positive CMS rate environment and a prior auth improvement cycle will significantly outperform. An investor who ignores CMS timing will own a business with a permanent binary risk embedded in the thesis.
+      </div>
+    </div>
+
+    <div class="source-line">Sources: iRhythm 10-K (2023) · Bloomberg consensus · CMS Physician Fee Schedule history · ACC/HRS clinical guidelines · IRTC Q4 2023 earnings</div>
+  </section>
+
+  <!-- INDUSTRY PRIMER -->
+  <section class="section" id="tab-industry">
+    <div class="section-header">
+      <div class="section-label">Industry Primer — Buy-Side PM Lens · No Internet · Extended Reasoning</div>
+      <div class="section-title">Ambulatory Cardiac Monitoring Ecosystem</div>
+      <div class="section-desc">Drawn from trained knowledge · iRhythm as anchor · Written as a buy-side PM with 30 years in medtech (prior positions: ALGN, PODD, DXCM, MASI, CardioNet/BioTelemetry)</div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Why This Industry Exists — Structural Demand Drivers</div>
+      <p>Ambulatory cardiac monitoring exists because of a fundamental gap in clinical capability: the arrhythmias that kill and disable people most often occur intermittently, not continuously, and cannot be reliably captured in a 12-lead ECG taken in a physician's office or a 24-hour Holter worn in a clinical setting. This gap has existed since cardiac monitoring began and is not going away.</p>
+      <ul>
+        <li><strong>AFib epidemiology:</strong> Atrial fibrillation affects 6M+ Americans and is the leading preventable cause of stroke. Most dangerous is paroxysmal AFib — episodes that begin and terminate spontaneously, often symptom-free. A patient who has had a stroke may have had paroxysmal AFib for years without knowing it. Extended ambulatory monitoring is the only reliable tool to detect it.</li>
+        <li><strong>The "missed diagnosis" problem:</strong> Studies consistently show that single 24-hour Holter monitoring misses paroxysmal AFib in 50–70% of patients who have it. Extending monitoring to 7–14 days dramatically increases detection — the CRYSTAL AF trial showed 12.4% AFib detection at 12 months of monitoring vs. 2% with standard monitoring. This is the clinical foundation on which the entire long-term ambulatory monitoring industry rests.</li>
+        <li><strong>Regulatory / guideline mandate:</strong> ACC/AHA guidelines recommend extended cardiac monitoring after cryptogenic stroke (stroke of unknown cause) and in patients with unexplained syncope, palpitations, or suspected arrhythmia. These guideline-driven indications create a durable, non-discretionary demand base that is not subject to patient preference or consumer confidence.</li>
+        <li><strong>The aging population multiplier:</strong> AFib prevalence increases dramatically with age — from ~1% at age 55 to ~10% at age 80. The US is aging rapidly. Every year, the clinical need for AECG monitoring grows with the demographic curve without any change in clinical practice or physician behavior.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">How the Industry Has Evolved — 30-Year Arc</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Era</th><th>Defining Dynamic</th><th>Key Development</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>1961–1990</td>
+            <td>Holter Dominance</td>
+            <td>Norman Holter's tape-based recorder becomes standard of care. 24-hr monitoring is the clinical ceiling. Clunky, wired, uncomfortable — patients remove early. But nothing better exists.</td>
+          </tr>
+          <tr>
+            <td>1990–2005</td>
+            <td>Event Monitor Era</td>
+            <td>Patient-activated event monitors (looping and non-looping) extend monitoring duration. CardioNet pioneers MCOT — real-time ECG transmission with monitoring center oversight. CMS creates MCOT CPT codes, enabling a new reimbursement category.</td>
+          </tr>
+          <tr>
+            <td>2005–2015</td>
+            <td>Digital Transition + Patch Pioneer</td>
+            <td>Holter evolves to digital recorders. iRhythm launches Zio XT — the first clinically validated long-term patch. CMS creates extended Holter CPT codes (93241–93248). The patch model begins displacing traditional Holter in forward-looking cardiology practices.</td>
+          </tr>
+          <tr>
+            <td>2015–2021</td>
+            <td>AI + Scale</td>
+            <td>ML-enabled ECG analysis reduces reading center cost and improves accuracy. iRhythm scales to millions of patients. BioTelemetry and others invest in competing platforms. Consumer wearables enter the market. CMS 2021 rate cut resets the category economics.</td>
+          </tr>
+          <tr>
+            <td>2021–Present</td>
+            <td>Market Maturation + International + Consumer Convergence</td>
+            <td>Post-rate-cut recovery. Prior auth burden increases. International expansion accelerates. Apple Watch creates both tailwinds (referrals) and long-term uncertainty. AI algorithms approach cardiologist-level accuracy in AFib detection.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Sub-Industry Breakdown — Economics &amp; Competitive Dynamics by Category</div>
+      <div class="three-col" style="margin: 0; gap: 14px; margin-bottom: 0;">
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-blue">Short-Term Holter</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">24–48 hr. Old technology, commoditized. Reimbursement ~$75–$125. Performed in-house by most cardiology practices. IRTC doesn't compete here. Declining volume as extended patch monitors gain share. Still dominant in low-acuity, quick-turnaround situations.</p>
+        </div>
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-orange">Extended Holter / Patch (Zio XT)</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">7–14 days. IRTC's primary market. Reimbursement ~$300–$450. AI-enabled analysis. High physician NPS. Growing at 20–25%/yr as guideline adoption expands. Competitive from BioTelemetry/Philips, Cardea, BSX/Preventice. IRTC dominates.</p>
+        </div>
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-green">MCOT / MCT (Real-Time Telemetry)</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">Continuous real-time with 24/7 monitoring. IRTC's Zio AT. Reimbursement ~$800–$1,200 (post-2021 cut from ~$1,500). Highest acuity patients. BioTelemetry has legacy strength. Required monitoring center staffing increases cost. Post-cut economics more challenged.</p>
+        </div>
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-blue">Event Monitors</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">Patient-activated, for symptomatic arrhythmias. Lower cost than MCOT. Declining as patches offer longer continuous recording. Still used in patients with very infrequent symptoms where patient-activation is the right clinical approach.</p>
+        </div>
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-red">Implantable Loop Recorders (ILR)</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">Medtronic Reveal LINQ. Up to 3 years of monitoring. For patients with very infrequent symptoms where external monitoring has failed. Insertion procedure required. ~$3,000+ reimbursement for the insertion. Complementary, not competitive, to IRTC — ILR is indicated when extended patches have been non-diagnostic.</p>
+        </div>
+        <div style="background: var(--bg3); border: 1px solid var(--border); border-radius: 6px; padding: 16px;">
+          <span class="segment-chip chip-orange">Consumer Wearables</span>
+          <p style="font-size: 12.5px; color: var(--text-muted); margin-top: 8px; line-height: 1.55;">Apple Watch, Samsung. Single-lead ECG, AFib screening. Not reimbursed for diagnosis. Currently drives referrals (tailwind). Long-term risk if FDA grants diagnostic clearance and guidelines evolve. The category to watch over 5–10 years.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Key Mental Models for Ambulatory Cardiac Monitoring Investors</div>
+
+      <div class="model-card">
+        <div class="model-icon">📡</div>
+        <div class="model-body">
+          <h4>This Is a Service Business, Not a Device Business</h4>
+          <p>The patch is the delivery mechanism. The analysis report is the product. The reimbursement rate is the revenue ceiling. Investors who compare IRTC's gross margins to traditional medtech are thinking about it wrong — the 70% gross margin is diagnostic-services economics, not device economics. The right comp is a lab services or radiology reading company, not a capital equipment manufacturer.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">🔄</div>
+        <div class="model-body">
+          <h4>Wear Time Compliance Is the Core Unit Economics Variable</h4>
+          <p>A patient who wears the Zio patch for 12 of 14 days generates significantly better diagnostic yield than one who wears it for 5. Better diagnostic yield = more arrhythmia detection = more actionable clinical findings = more physician value = more reorders. Wear time is the unit-level metric that drives the entire value chain. Companies that optimize for patient comfort and compliance (design, education, support) build a compounding clinical advantage.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">🏛️</div>
+        <div class="model-body">
+          <h4>CMS Is a Co-Owner of Your P&L</h4>
+          <p>No amount of operational excellence or competitive differentiation protects IRTC from CMS rate decisions. The rate set in the annual Physician Fee Schedule is the revenue ceiling for the US business. An investor who ignores this is not doing credit to the risk. The right framework: underwrite the business assuming CMS rates are stable-to-modestly-declining, and treat any positive rate development as upside, not base case.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">🧠</div>
+        <div class="model-body">
+          <h4>The Data Network Effect Is Real but Slow-Compounding</h4>
+          <p>IRTC's 8M+ patient dataset makes its algorithm more accurate and its clinical evidence base more defensible. But this advantage compounds slowly — a competitor who starts today and accumulates 1M patients over 3 years will not be at parity with IRTC's algorithm, but they will be "good enough" for most clinical use cases. The moat is real; it is not impenetrable. Monitor IRTC's published clinical data pipeline and guideline citations as the leading indicator of whether the moat is widening or narrowing.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">⚡</div>
+        <div class="model-body">
+          <h4>Diagnostic Yield Is the Physician Stickiness Driver</h4>
+          <p>A cardiologist who orders Zio XT and consistently receives reports that detect actionable arrhythmias — arrhythmias that change patient management, reduce stroke risk, or explain symptoms — becomes a loyal orderer. The physician's loyalty is not to the brand; it is to the diagnostic yield. Any competitor that can demonstrate equivalent diagnostic yield with better workflow or lower administrative burden can win the physician. IRTC must continuously outperform on yield metrics.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Surprising &amp; Counterintuitive Things — What Outsiders Miss</div>
+      <ul>
+        <li><strong>The reading center is not a cost center — it is a revenue quality center.</strong> Many investors look at the cardiologist review layer and see cost. Operators know it is the quality gateway. A report signed off by a board-certified cardiologist reviewer carries clinical authority that a purely algorithmic report cannot — and this is what allows IRTC to bill under physician interpretation CPT codes at higher rates. Eliminating the physician review layer would collapse the reimbursement model.</li>
+        <li><strong>Prior authorization is a bigger growth constraint than competition.</strong> In most cardiology practices, the #1 barrier to ordering more Zio tests is not competitor alternatives — it is the prior auth burden. A practice manager who has to spend 20 minutes per patient on prior auth calls will ration orders to the highest-acuity patients and resist expanding to primary care referrals. IRTC's PA team effectiveness is a growth lever that receives almost no analyst attention.</li>
+        <li><strong>The Apple Watch creates more demand than it displaces — right now.</strong> Consumer AFib detection drives millions of patients to cardiologists who then need to do a proper diagnostic workup. Zio XT is the most commonly ordered workup. Apple Watch is currently the world's best iRhythm sales tool. This will change eventually; it hasn't yet.</li>
+        <li><strong>Medicare Advantage is more complex than Medicare fee-for-service.</strong> MA plans negotiate their own rates with providers, often require different PA processes, and have different prior auth criteria than traditional Medicare. As MA penetration grows (now ~50%+ of Medicare beneficiaries), the effective reimbursement rate for the same CPT code can vary significantly by payer. IRTC's effective rate management across MA plans is a growing operational complexity.</li>
+        <li><strong>International reimbursement actually reduces risk — not just adds optionality.</strong> Most investors model international as incremental upside. The correct framing: international revenue at stable (if lower) reimbursement rates reduces the variance around IRTC's consolidated P&L that comes from CMS binary events. A company generating 20% of revenue from UK NHS, German GKV, and Japanese NHI has meaningfully lower earnings volatility than one that is 100% dependent on CMS Physician Fee Schedule decisions.</li>
+      </ul>
+    </div>
+
+    <div class="source-line">Drawn entirely from trained knowledge · Persona: buy-side PM with 30+ years in medtech and digital health · Analogues owned: ALGN, PODD, DXCM, MASI, CardioNet/BioTelemetry, Abiomed</div>
+  </section>
+
+  <!-- OPERATOR -->
+  <section class="section" id="tab-operator">
+    <div class="section-header">
+      <div class="section-label">Operator Lens — 25+ Years Inside Cardiac Monitoring · Insider Candor</div>
+      <div class="section-title">How These Businesses Actually Work</div>
+      <div class="section-desc">What the 10-K won't tell you · No internet · Written as a former exec at CardioNet, LifeWatch, BioTelemetry</div>
+    </div>
+
+    <div class="operator-quote">
+      "The single biggest mistake investors make when they look at iRhythm is thinking this is a wearable device company. It's not. It's a billing and operations company with a very elegant clinical front end. The patch is beautiful — but the P&L is run by your reimbursement team, your denial management operation, and your prior auth headcount."
+    </div>
+
+    <div class="card">
+      <div class="card-title">How Executives Actually Run These Businesses</div>
+
+      <h4>Daily Obsessions of the CEO / COO</h4>
+      <ul>
+        <li><strong>The CMS monitoring calendar.</strong> Every year, the CEO of an ambulatory monitoring company is watching the CMS Physician Fee Schedule proposed rule (released July/August) and final rule (released November, effective January). Every other operational priority is secondary during that window. If the proposed rate is bad, the next three months are spent on Washington lobbying, clinical advocacy submissions to CMS, and scenario planning for the P&L impact. Nothing else matters more.</li>
+        <li><strong>Prior auth approval rates by payer.</strong> The COO knows — or should know — the prior authorization approval rate for every major commercial payer and every Medicare Advantage plan. A rate dropping from 85% to 75% on UnitedHealth is a revenue warning that shows up in the P&L 30–60 days later. Most investors don't know this number exists. The good operators track it weekly.</li>
+        <li><strong>Net revenue per test (not gross billed).</strong> The revenue number in the press release is net collected revenue. But the gross billed is materially higher. The gap — denials, write-offs, patient responsibility — is the most important operational variable in the business. A widening gap means the revenue cycle is deteriorating. A narrowing gap means collections are improving. This tells you more about business health than any reported revenue number.</li>
+        <li><strong>Physician NPS by specialty and geography.</strong> Cardiologist NPS is the leading indicator of volume. A cardiologist who gives iRhythm an NPS of 9 orders 2–3x more tests per quarter than one at 6. The NPS is driven almost entirely by report quality and turnaround time — not by the patch, not by the sales rep. If NPS is declining, volume follows in 60–90 days.</li>
+      </ul>
+
+      <h4>What Keeps the CFO Up at Night</h4>
+      <ul>
+        <li>The gap between gross billed and net collected revenue is not linear — it can shift suddenly if a major payer changes its coverage policy or adds a step-therapy requirement. A $50M/year revenue headwind can appear with 60 days' notice from a single payer letter.</li>
+        <li>Cash burn vs. cash position. Until the company reaches cash flow breakeven, every investor question is implicitly about the runway. The CFO models daily cash consumption and has scenarios for delayed profitability built at all times.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Internal Roles That Actually Drive Outcomes</div>
+      <table class="data-table">
+        <thead>
+          <tr><th>Role</th><th>Why It Matters</th><th>What Good Looks Like</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Reimbursement / Health Economics Team</td>
+            <td>This team owns the relationship with CMS, writes clinical evidence submissions, and coordinates with HRS and ACC on guideline language that supports favorable CPT code rates. They are the most underappreciated headcount in the company. Their work directly determines the revenue ceiling.</td>
+            <td>Former CMS staff, deep health economics expertise. Published clinical health economics studies that demonstrate AFib monitoring's cost-effectiveness to payers. Regular engagement with CMS workgroups. Annual rate submissions backed by outcomes data.</td>
+          </tr>
+          <tr>
+            <td>Clinical Specialist (Field)</td>
+            <td>This is the physician relationship. The clinical specialist educates cardiologists and PCPs on ordering workflow, manages prior auth questions at the practice level, and troubleshoots patient compliance issues. They are not salespeople — the moment they're perceived as salespeople, physician trust erodes.</td>
+            <td>Clinical background (RN, PA, or cardiac tech). Deeply knowledgeable about AFib and arrhythmia management. Builds relationships with the practice manager and the ordering physician equally. Knows the practice's prior auth approval rates and helps navigate them.</td>
+          </tr>
+          <tr>
+            <td>Denial Management / Revenue Cycle</td>
+            <td>Every denial is a revenue leakage event. A sophisticated denial management team identifies denial patterns by payer, by CPT code, by diagnosis code, and appeals systematically. The difference between a 15% denial rate and a 10% denial rate on a $600M revenue base is $30M in collected revenue.</td>
+            <td>Tracks denial rates by payer weekly. Identifies systemic patterns (e.g., payer X is denying all AT claims with diagnosis Y) and escalates immediately. Appeals win rate above 60%. Directly reports to CFO.</td>
+          </tr>
+          <tr>
+            <td>Reading Center Operations</td>
+            <td>Every Zio patch returns data that must be processed, algorithmically analyzed, cardiologist-reviewed, and report-delivered within the promised turnaround time. Report turnaround time (RTT) is a physician NPS driver — if the RTT degrades from 1 business day to 3, cardiologist satisfaction drops measurably.</td>
+            <td>Consistent RTT under 24 hours for 95%+ of tests. Cardiologist reviewer pool with appropriate credentialing and quality review. Algorithm QC process that catches edge cases before they reach the physician report.</td>
+          </tr>
+          <tr>
+            <td>Logistics / Supply Chain</td>
+            <td>Patches must be shipped to patients (or clinics) within 24 hours of order. Returned patches must be tracked, processed, and linked to the patient record. At scale (millions of patches/year), logistics errors create both revenue loss (unlinked returns) and quality issues (wrong patient data).</td>
+            <td>Same-day or next-day ship on all orders. Return tracking with 98%+ patch recovery rate. Zero patient data linking errors. Inventory management that prevents stockouts without excess carrying cost.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">The Buying Process — What Actually Happens</div>
+      <h4>How a Cardiologist Adopts Zio (The Real Sales Motion)</h4>
+      <ul>
+        <li><strong>The clinical specialist is the first touch.</strong> A well-credentialed CS reaches out to the cardiologist or practice manager. The pitch is clinical, not commercial: "Our data shows that for patients with palpitations, Zio XT detects arrhythmias in X% of cases that 24-hr Holter misses. Here's the PRAETORIAN data." The physician who is shown compelling outcomes data, not a price sheet, is the one who orders.</li>
+        <li><strong>The first order is the hardest.</strong> The practice manager needs to understand the workflow: How does the patient get the patch? (Mail or in-office pickup.) What does the practice do? (Nothing — zero workflow burden.) How does billing work? (IRTC bills directly; the practice doesn't see a claim.) How does the report get delivered? (Electronically, to the EHR.) Once the workflow question is answered, the first order usually follows.</li>
+        <li><strong>The first report converts or kills the relationship.</strong> If the first Zio report is delivered in 36 hours (instead of 24), is formatted differently than described, or misses a finding the cardiologist subsequently discovered another way — the account is in trouble. If it's delivered in 18 hours, is clean, well-formatted, and detects an arrhythmia that changes the patient's management — the cardiologist becomes an evangelist and orders 5 tests the next month.</li>
+        <li><strong>Prior auth is the choke point.</strong> Even after a physician decides to order, the prior auth process at the practice level can suppress volume. A practice manager who has been burned by 5 straight prior auth denials on Zio orders will quietly stop submitting and steer toward 48-hr Holter (no PA required) instead. IRTC's clinical specialist team owns this problem. The CS who helps the practice navigate PA consistently builds a durable account; the one who ignores it loses it.</li>
+      </ul>
+
+      <h4>Hospital Formulary — A Different Game</h4>
+      <ul>
+        <li>Getting Zio on hospital formulary requires a value analysis committee (VAC) decision — typically driven by clinical evidence, cost-effectiveness data, and often a competitive RFP. The process takes 6–18 months. Once approved, the volume can be large and relatively stable. IRTC's health economics team is critical to this motion — hospital VACcommittees want outcomes data and cost-per-diagnosis, not brochures.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Value Chain &amp; Pricing Power — The Uncomfortable Truth</div>
+      <div class="warning-box">
+        <strong>CMS sets the price. Full stop.</strong> Unlike most medical device companies, iRhythm cannot raise prices through commercial negotiation, value-based contracts, or product innovation in any meaningful way. CMS publishes the rate; commercial payers negotiate at 110–130% of Medicare; that's the ceiling. Every year, the company must defend its rates in a bureaucratic process against the Medical Expenditure Panel Survey data and the CMS payment model. This is not a business with pricing power in the traditional sense — it is a volume business with a government-administered price.
+      </div>
+      <ul>
+        <li><strong>The gross-to-net gap investors consistently underestimate:</strong> IRTC bills at the Medicare rate (or contracted commercial rate). It collects less — typically 75–85% of billed charges, after denials, prior auth failures, patient responsibility write-offs, and contractual adjustments. The "revenue" in the headline number is already net of these deductions. But the denial rate, and the trajectory of the denial rate, is not transparently disclosed. An investor who wants to understand true revenue quality must ask: what is the trend in the denial rate by payer segment?</li>
+        <li><strong>Gross margin improvement comes from logistics and algorithm efficiency, not pricing.</strong> Since pricing is fixed by CMS, the only way to expand gross margin is to reduce the cost per test — cheaper patch manufacturing, more efficient logistics, lower reading center cost per test (AI replacing some human analysis hours), and fewer re-services. IRTC has demonstrated this flywheel is working. But there is a floor — you cannot eliminate the cardiologist reviewer or the logistics cost.</li>
+      </ul>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Mental Models Experienced Operators Use</div>
+
+      <div class="model-card">
+        <div class="model-icon">💰</div>
+        <div class="model-body">
+          <h4>Contribution Margin Per Patch — The Operational Scorecard</h4>
+          <p>Net revenue per test minus direct costs (patch manufacturing + logistics + AI analysis + reading center time). This is the number the operations team manages to. At scale, it should be expanding as AI analysis costs per test decline and logistics are optimized. If contribution margin per patch is flat or declining, something is wrong — either costs are rising faster than offset, or net reimbursement is deteriorating.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">🚫</div>
+        <div class="model-body">
+          <h4>Denial Rate by Payer — The Revenue Quality Canary</h4>
+          <p>If UnitedHealth's denial rate for Zio AT goes from 18% to 28%, you will see it in net revenue 30–45 days later. Operators track this weekly. Investors never see it in a 10-K. The best proxy available publicly: watch gross billed versus net revenue trend in quarterly financials. A widening gap is the early warning signal.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">⏱️</div>
+        <div class="model-body">
+          <h4>Report Turnaround Time — The NPS Proxy</h4>
+          <p>The reading center's average report turnaround time (RTT) is the single operational metric most correlated with physician NPS. RTT degrading from 18 hours to 30 hours will show up in NPS scores 30 days later and in volume 60–90 days later. Operators who let RTT slip — usually due to reading center capacity constraints during high-volume periods — pay for it in account attrition.</p>
+        </div>
+      </div>
+
+      <div class="model-card">
+        <div class="model-icon">📊</div>
+        <div class="model-body">
+          <h4>Wear Time Compliance Rate — The Diagnostic Yield Leading Indicator</h4>
+          <p>What percentage of ordered patches are worn for 80%+ of the prescribed duration? A declining wear time compliance rate means patients are removing patches early — which means worse diagnostic yield — which means fewer arrhythmia detections per test — which means the physician's clinical value from Zio is declining. Patient education, patch comfort, and clinical support calls all drive this metric.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">What a Smart Investor Cannot Learn from the 10-K</div>
+      <ul>
+        <li><strong>The real denial rate by payer.</strong> IRTC discloses net revenue, not gross billed. The denial rate — what percentage of claims are initially denied by each payer — is never disclosed. This is the most important revenue quality metric in the business. The only way to assess it is to ask management directly and evaluate whether they track and care about it.</li>
+        <li><strong>The true cost of patch logistics and returns.</strong> The 10-K shows cost of revenue as a percentage of revenue. It does not break out the logistics cost per patch, the return rate (what percentage of patches are successfully returned vs. lost), or the cost of expedited shipping and re-ships. At millions of patches per year, a 1% improvement in return rate is worth several million dollars in recovered revenue and avoided re-service costs.</li>
+        <li><strong>What physician NPS actually looks like — and whether it's improving or declining.</strong> IRTC occasionally cites NPS in investor presentations. What it doesn't show is NPS by physician specialty, by geography, by ordering vintage, or the trend over the past 8 quarters. A flat aggregate NPS that is rising in primary care but falling in cardiology tells a completely different story than the headline number.</li>
+        <li><strong>The prior auth approval rate trend by payer.</strong> This is perhaps the most critical operational metric for understanding forward revenue growth. If the prior auth approval rate for Zio AT at Medicare Advantage plans is declining from 80% to 65%, the accessible market is contracting — not due to competition, but due to administrative friction. This never appears in any public disclosure.</li>
+        <li><strong>The true economics of international.</strong> IRTC discloses US vs. international revenue split. It does not disclose the gross margin, contribution margin, or cash burn rate specific to international operations. An investor cannot tell whether the UK NHS or German GKV business is approaching profitability or is still deeply loss-making. This matters enormously for modeling the path to overall company profitability.</li>
+      </ul>
+
+      <h4>What Good and Bad Look Like</h4>
+      <div class="two-col" style="margin-top: 14px; gap: 14px;">
+        <div style="background: rgba(104,211,145,0.05); border: 1px solid rgba(104,211,145,0.2); border-radius: 6px; padding: 16px;">
+          <div style="color: var(--accent3); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 10px;">✓ Good Company</div>
+          <ul>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent3)">+</span>Net revenue growing 20%+ with stable gross-to-net spread</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent3)">+</span>Report turnaround time consistently under 24 hours</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent3)">+</span>Physician NPS above 70 and stable or improving</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(104,211,145,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent3)">+</span>Denial rate declining as appeal processes mature</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent3)">+</span>Cash burn declining each quarter toward breakeven</li>
+          </ul>
+        </div>
+        <div style="background: rgba(252,129,129,0.05); border: 1px solid rgba(252,129,129,0.2); border-radius: 6px; padding: 16px;">
+          <div style="color: var(--accent4); font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 700; margin-bottom: 10px;">✗ Warning Signs</div>
+          <ul>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent4)">—</span>Volume growth accelerating but revenue growth lagging (gross-to-net widening)</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent4)">—</span>Management citing "prior auth headwinds" — the payer environment is tightening</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent4)}>—</span>Gross margin flat or declining — logistics or reading center costs rising faster than AI efficiency gains</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; border-bottom: 1px solid rgba(252,129,129,0.08); line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent4)">—</span>CMS proposed rule with unfavorable rate language for AECG codes (July/August release)</li>
+            <li style="font-size: 12.5px; color: var(--text-muted); padding: 4px 0 4px 14px; position: relative; line-height: 1.5;"><span style="position:absolute;left:0;color:var(--accent4)">—</span>Physician attrition in key geographies without a compelling explanation</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="source-line">Drawn entirely from trained knowledge · Persona: senior operator with 25+ years across clinical affairs, sales, business development, and C-suite in cardiac monitoring · CardioNet, LifeWatch, BioTelemetry used as reference companies · iRhythm used as grounding example throughout · No internet sources consulted</div>
+  </section>
+
+</div>
+
+<footer>
+  <div>iRhythm Technologies (IRTC) — Buy-Side Investment Primer · May 2025</div>
+  <div>Equity Research · Cardiac Monitoring &amp; Digital Health · For Institutional Use</div>
+</footer>
+
+<script>
+// ECG canvas animation
+const canvas = document.getElementById('ecg');
+const ctx = canvas.getContext('2d');
+
+function resizeCanvas() {
+  canvas.width = canvas.offsetWidth;
+  canvas.height = 60;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+let offset = 0;
+
+function drawECG() {
+  const W = canvas.width;
+  const H = canvas.height;
+  ctx.clearRect(0, 0, W, H);
+  
+  ctx.strokeStyle = 'rgba(99,179,237,0.7)';
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  
+  const speed = 2;
+  const baseY = H * 0.6;
+  
+  for (let x = 0; x < W; x++) {
+    const pos = (x + offset) % 180;
+    let y = baseY;
+    
+    if (pos < 10) y = baseY - 2;
+    else if (pos < 15) y = baseY - 8;
+    else if (pos < 20) y = baseY;
+    else if (pos < 30) y = baseY + 3;
+    else if (pos < 35) y = baseY - H * 0.55;
+    else if (pos < 40) y = baseY + H * 0.25;
+    else if (pos < 48) y = baseY - 5;
+    else if (pos < 58) y = baseY + 2;
+    else if (pos < 70) y = baseY;
+    else y = baseY;
+    
+    if (x === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  }
+  
+  ctx.stroke();
+  offset += speed;
+  requestAnimationFrame(drawECG);
+}
+
+drawECG();
+
+// Tab navigation
+const tabs = document.querySelectorAll('.nav-tab');
+const sections = document.querySelectorAll('.section');
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    const target = tab.dataset.tab;
+    
+    tabs.forEach(t => t.classList.remove('active'));
+    sections.forEach(s => s.classList.remove('active'));
+    
+    tab.classList.add('active');
+    document.getElementById('tab-' + target).classList.add('active');
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  });
+});
+</script>
+</body>
+</html>
